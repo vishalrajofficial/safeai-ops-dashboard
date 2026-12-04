@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Review service traffic, reliability, and spend across the SafeAI usage dataset.">
+  <title>Operations overview | SafeAI</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell bar-inner">
+      <a class="brand" href="./" aria-label="SafeAI operations overview">
+        <span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3 20 6v5c0 5-3 8-8 10-5-2-8-5-8-10V6l8-3Z"/><path d="M7 12h2.5l1.5-3 2 6 1.5-3H17"/></svg></span>
+        SafeAI <span class="brand-divider"></span><span class="brand-area">Operations</span>
+      </a>
+      <span id="snapshot" class="snapshot">Usage snapshot</span>
+    </div>
+  </header>
+
+  <main class="shell">
+    <div class="intro">
+      <h1>Operations overview</h1>
+      <p>Review service reliability, traffic, and spend.</p>
+    </div>
+    <p id="status" role="status">Loading usage data…</p>
+
+    <div id="dashboard" hidden>
+      <form class="filters panel" id="filters">
+        <label>Service<select id="service"><option value="">All services</option></select></label>
+        <label>From<input id="from" type="date" required></label>
+        <label>To<input id="to" type="date" required></label>
+        <label>Search services<input id="search" type="search" placeholder="Name or region"></label>
+        <button class="button" type="reset">Reset</button>
+      </form>
+      <p id="range-error" class="range-error" role="status" hidden></p>
+
+      <div id="results">
+        <section class="kpis" aria-label="Key metrics">
+          <article class="panel metric"><p>Total requests</p><strong id="requests">—</strong><small id="request-note"></small></article>
+          <article class="panel metric"><p>Error rate</p><strong id="rate">—</strong><small id="rate-note"></small></article>
+          <article class="panel metric"><p>Reported spend</p><strong id="cost">—</strong><small id="cost-note"></small></article>
+        </section>
+
+        <section class="attention" aria-labelledby="attention-title" hidden>
+          <span class="attention-icon" aria-hidden="true">!</span>
+          <div><h2 id="attention-title"></h2><p id="attention-note"></p></div>
+          <button id="focus-service" type="button" class="button">View service</button>
+        </section>
+
+        <section class="panel chart-panel" aria-labelledby="chart-title">
+          <div class="section-head">
+            <div><h2 id="chart-title">Daily error rate</h2><p>Failed requests as a share of recorded traffic</p></div>
+            <span class="legend"><i></i>Error rate</span>
+          </div>
+          <div id="chart"></div>
+          <p id="chart-note" class="chart-note"></p>
+        </section>
+
+        <section class="panel service-panel" aria-labelledby="services-title">
+          <div class="section-head"><div><h2 id="services-title">Service breakdown</h2><p id="table-note"></p></div></div>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Service metrics table">
+            <table>
+              <thead><tr><th scope="col">Service</th><th scope="col">Requests</th><th scope="col">Error rate</th><th scope="col">7-day change</th><th scope="col">Median daily p95</th><th scope="col">Spend</th></tr></thead>
+              <tbody id="service-rows"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <details class="quality">
+        <summary>Data quality and metric definitions</summary>
+        <p id="quality-summary"></p>
+        <p>Service names are lowercased. When rows disagree for the same date, service, and region, a single originally canonical row takes precedence. Conflicting records without a clear choice are excluded.</p>
+        <p>Error rate is total errors divided by total requests. Median daily p95 summarizes reported daily values. Seven-day change compares the last two complete seven-day windows in the selected range.</p>
+      </details>
+    </div>
+    <footer>SafeAI usage dataset <span id="footer-range"></span></footer>
+  </main>
+</body>
+</html>
